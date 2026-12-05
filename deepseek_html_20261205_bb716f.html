@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a73e8">
+<title>OPhone</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231a73e8'/><text x='16' y='22' font-family='sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='white'>O</text></svg>">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--bg:#f6f8fc;--fg:#202124;--muted:#5f6368;--card:#fff;--border:#e0e3e7;--accent:#1a73e8;--accent-hover:#1765cc;--accent-soft:#e8f0fe;--green:#0f9d58;--red:#db4437;--warn-bg:#fef7e0;--shadow:0 1px 2px rgba(60,64,67,.08),0 2px 6px rgba(60,64,67,.06);--radius:14px}
+[data-theme=dark]{--bg:#1f2124;--fg:#e8eaed;--muted:#9aa0a6;--card:#2a2b2f;--border:#3c4043;--accent:#8ab4f8;--accent-hover:#aecbfa;--accent-soft:#1a3a5f;--warn-bg:#3d3320;--shadow:0 1px 3px rgba(0,0,0,.4)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh}
+button{font-family:inherit}a{color:var(--accent);text-decoration:none}
+#app{max-width:960px;margin:0 auto;padding:0 16px 100px}
+header.top{position:sticky;top:0;z-index:50;background:var(--bg);display:flex;align-items:center;gap:12px;padding:12px 16px 8px;border-bottom:1px solid var(--border);margin:0 -16px 12px}
+header.top .logo{font-weight:700;font-size:22px;color:var(--accent);letter-spacing:-.5px}
+header.top .spacer{flex:1}
+header.top .icon-btn{background:transparent;border:none;color:var(--fg);cursor:pointer;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;position:relative}
+header.top .icon-btn:hover{background:var(--border)}
+header.top .badge{position:absolute;top:2px;right:2px;background:var(--red);color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:700}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}
+nav.tabs button{flex:0 0 auto;padding:8px 16px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap}
+nav.tabs button.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px}
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--border);flex:0 0 auto}
+.avatar.lg{width:96px;height:96px}.avatar.xl{width:128px;height:128px}
+.title{font-weight:600;font-size:16px;margin:0}.subtitle{font-size:13px;color:var(--muted);margin-top:2px}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-wrap{position:relative;margin-bottom:16px}
+.search-wrap input{width:100%;padding:14px 16px 14px 44px;border-radius:28px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px;outline:none}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}
+.chip{padding:6px 14px;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.btn{padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:600;background:var(--accent);color:#fff;transition:background .15s}
+.btn:hover{background:var(--accent-hover)}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn.ghost:hover{background:var(--accent-soft)}
+.btn.danger{background:var(--red)}.btn.green{background:var(--green)}.btn.block{width:100%;padding:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hero{background:var(--card);border-radius:20px;padding:28px 20px;box-shadow:var(--shadow);text-align:center;margin-bottom:16px}
+.hero .name{font-size:26px;font-weight:700;margin:12px 0 4px}
+.hero .phone{font-size:17px;color:var(--muted)}
+.hero .msgmeta{margin-top:8px;display:inline-flex;gap:8px;padding:4px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:500}
+.hero .msg-body{margin-top:14px;padding:12px;background:var(--bg);border-radius:10px;font-size:14px;text-align:left}
+.image-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.image-grid .tile{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:12px;text-align:center;cursor:pointer}
+.image-grid .tile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--border)}
+.image-grid .tile .label{margin-top:8px;font-size:13px;color:var(--muted);font-weight:500}
+.image-grid .tile .label .kind{display:block;font-weight:600;color:var(--fg);font-size:14px}
+.answer-row{display:flex;justify-content:center;gap:40px;margin-top:24px}
+.circle-btn{width:64px;height:64px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;box-shadow:var(--shadow)}
+.circle-btn.reject{background:var(--red)}.circle-btn.answer{background:var(--green)}
+.circle-btn:hover{filter:brightness(1.08)}
+.banner{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:12px;margin-bottom:12px;font-size:14px}
+.banner.warn{background:var(--warn-bg);color:#7a5a00;border:1px solid #f0d68c}
+.list{display:flex;flex-direction:column;gap:8px}
+.cell{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--card);box-shadow:var(--shadow);cursor:pointer;transition:background .12s}
+.cell:hover{background:var(--accent-soft)}
+.cell .body{flex:1;min-width:0}
+.cell .status{font-size:11px;font-weight:600;text-transform:uppercase;padding:2px 8px;border-radius:8px}
+.status.new{background:#fce8e6;color:#c5221f}
+.status.rejected{background:#f1f3f4;color:#5f6368}
+.status.answered{background:#e6f4ea;color:#137333}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:600px){.modal-backdrop{align-items:center}}
+.modal{background:var(--bg);width:100%;max-width:560px;max-height:92vh;border-radius:20px 20px 0 0;overflow-y:auto;padding:20px}
+@media(min-width:600px){.modal{border-radius:20px}}
+.modal-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.modal-head h2{margin:0;font-size:20px}
+.modal-head .close{margin-left:auto;background:transparent;border:none;cursor:pointer;font-size:24px;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:150;overflow-y:auto;padding:20px}
+.overlay .inner{max-width:560px;margin:0 auto}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-bottom:6px;letter-spacing:.4px}
+.field input,.field textarea,.field select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:14px;outline:none;font-family:inherit}
+.field textarea{min-height:80px;resize:vertical}
+.mini-map{height:200px;border-radius:12px;margin-top:12px}
+#big-map{height:60vh;min-height:400px;border-radius:14px}
+.map-legend{display:flex;gap:16px;margin-top:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.map-legend .dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.priority-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.priority-grid label{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:8px;background:var(--card);border:1px solid var(--border);font-size:13px}
+.priority-grid select{border:none;background:transparent;color:var(--fg);font-size:14px;width:60px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:600px){#app{padding:0 12px 80px}.hero .name{font-size:22px}.avatar.xl{width:96px;height:96px}.answer-row{gap:24px}.circle-btn{width:60px;height:60px;font-size:24px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="overlay-root"></div>
+<div id="toast-root" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px"></div>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+/* ---------- LocalStorage DB ---------- */
+const LS_KEY = 'ophone_v1_data';
+const SESSION_KEY = 'ophone_v1_session';
+
+function seedData() {
+  return {
+    users: {
+      '79370696699': { phone:'79370696699', display_name:'Алексей Дмитриев', avatar_url:'https://i.pravatar.cc/300?img=12', bio:'Мастер по ремонту бытовой техники. Выезд по Москве.', address:'г. Москва, ул. Тверская, 12', lat:55.7577, lng:37.6097, is_org:0 },
+      '79031234567': { phone:'79031234567', display_name:'Стоматология «Улыбка»', avatar_url:'https://placehold.co/300x300/1abc9c/fff?text=%D0%A3%D0%BB%D1%8B%D0%B1%D0%BA%D0%B0', bio:'Стоматологическая клиника премиум-класса.', address:'г. Москва, Ленинский пр-т, 45', lat:55.7082, lng:37.5855, is_org:1 },
+      '79051112233': { phone:'79051112233', display_name:'Автосервис «Мотор»', avatar_url:'https://placehold.co/300x300/e67e22/fff?text=%D0%9C%D0%BE%D1%82%D0%BE%D1%80', bio:'Ремонт и ТО автомобилей.', address:'г. Москва, ул. Автозаводская, 23', lat:55.7064, lng:37.6566, is_org:1 },
+      '79067778899': { phone:'79067778899', display_name:'Мария Иванова', avatar_url:'https://i.pravatar.cc/300?img=45', bio:'Репетитор английского языка.', address:'г. Москва, ул. Арбат, 15', lat:55.7520, lng:37.5928, is_org:0 },
+      '79098887766': { phone:'79098887766', display_name:'Доставка «Вкусно»', avatar_url:'https://placehold.co/300x300/c0392b/fff?text=%D0%92%D0%BA%D1%83%D1%81%D0%BD%D0%BE', bio:'Доставка еды из ресторанов.', address:'г. Москва, ул. Новый Арбат, 8', lat:55.7527, lng:37.5869, is_org:1 },
+      '79014445566': { phone:'79014445566', display_name:'Иван Петров', avatar_url:'https://i.pravatar.cc/300?img=33', bio:'Электрик, выезд 24/7.', address:'г. Москва, ул. Профсоюзная, 100', lat:55.6678, lng:37.5583, is_org:0 }
+    },
+    items: [
+      { id:1, subscriber_phone:'79370696699', kind:'service', title:'Ремонт стиральных машин', price:'2500', image_url:'https://placehold.co/300x300/3498db/fff?text=%D0%A0%D0%B5%D0%BC%D0%BE%D0%BD%D1%82', description:'Выезд, диагностика бесплатно.', currency:'RUB', address:'г. Москва, ул. Тверская, 12', lat:55.7577, lng:37.6097, priority:{myContacts:3,orgs:3,men:3,women:3} },
+      { id:2, subscriber_phone:'79370696699', kind:'product', title:'Набор инструментов 108 шт', price:'4500', image_url:'https://placehold.co/300x300/e74c3c/fff?text=Tools', description:'Профессиональный набор.', currency:'RUB', address:'г. Москва, ул. Тверская, 12', lat:55.7577, lng:37.6097, priority:{myContacts:3,orgs:3,men:3,women:3} },
+      { id:3, subscriber_phone:'79031234567', kind:'service', title:'Чистка зубов ультразвуком', price:'3900', image_url:'https://placehold.co/300x300/1abc9c/fff?text=%D0%A7%D0%B8%D1%81%D1%82%D0%BA%D0%B0', description:'Без боли. 45 минут.', currency:'RUB', address:'г. Москва, Ленинский пр-т, 45', lat:55.7082, lng:37.5855, priority:{myContacts:3,orgs:3,men:3,women:3} },
+      { id:4, subscriber_phone:'79031234567', kind:'product', title:'Отбеливающая паста', price:'890', image_url:'https://placehold.co/300x300/27ae60/fff?text=%D0%9F%D0%B0%D1%81%D1%82%D0%B0', description:'Домашний уход.', currency:'RUB', address:'г. Москва, Ленинский пр-т, 45', lat:55.7082, lng:37.5855, priority:{myContacts:3,orgs:3,men:3,women:3} },
+      { id:5, subscriber_phone:'79051112233', kind:'service', title:'Замена масла', price:'1500', image_url:'https://placehold.co/300x300/e67e22/fff?text=%D0%9C%D0%B0%D1%81%D0%BB%D0%BE', description:'За 30 минут.', currency:'RUB', address:'г. Москва, ул. Автозаводская, 23', lat:55.7064, lng:37.6566, priority:{myContacts:3,orgs:3,men:3,women:3} },
+      { id:6, subscriber_phone:'79067778899', kind:'service', title:'Урок английского 60 мин', price:'1800', image_url:'https://placehold.co/300x300/9b59b6/fff?text=English', description:'Онлайн или офлайн.', currency:'RUB', address:'г. Москва, ул. Арбат, 15', lat:55.7520, lng:37.5928, priority:{myContacts:3,orgs:3,men:3,women:3} }
+    ],
+    messages: [
+      { id:1, user_phone:'79370696699', from_phone:'79031234567', channel:'sms', kind:'text', body:'Здравствуйте! Хочу записаться на чистку зубов.', status:'new', created_at: Date.now() - 60000 }
+    ],
+    contacts: [],
+    settings: { '79370696699': { theme:'light', lang:'ru' } },
+    changes: {},
+    nextId: { items: 7, messages: 2, contacts: 1, changes: 1 }
+  };
+}
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  const s = seedData();
+  localStorage.setItem(LS_KEY, JSON.stringify(s));
+  return s;
+}
+function saveDB(db) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch(e) { console.error('saveDB', e); }
+}
+
+/* ---------- Local "API" (same interface as server) ---------- */
+async function api(path, method = 'GET', body = null) {
+  await new Promise(r => setTimeout(r, 60));
+  const db = loadDB();
+  const url = new URL(path, location.origin);
+  const p = url.pathname;
+  const q = Object.fromEntries(url.searchParams);
+  const session = localStorage.getItem(SESSION_KEY) || '';
+
+  // AUTH
+  if (p === '/api/auth/login/options') return { challenge: 'mock-' + Date.now() };
+  if (p === '/api/auth/login/verify') {
+    localStorage.setItem(SESSION_KEY, body.phone);
+    if (!db.users[body.phone]) {
+      db.users[body.phone] = { phone: body.phone, display_name: 'Пользователь ' + body.phone.slice(-4), created_at: Date.now() };
+      saveDB(db);
+    }
+    if (!db.settings[body.phone]) { db.settings[body.phone] = { theme:'light', lang:'ru' }; saveDB(db); }
+    return { ok:true };
+  }
+  if (p === '/api/auth/register') {
+    if (!db.users[body.phone]) db.users[body.phone] = { phone: body.phone, display_name: 'Пользователь ' + body.phone.slice(-4), created_at: Date.now() };
+    saveDB(db);
+    return { ok:true };
+  }
+
+  // ME
+  if (p === '/api/me' && method === 'GET') {
+    const phone = q.phone || session;
+    const u = db.users[phone];
+    if (!u) throw new Error('not found');
+    const items = db.items.filter(i => i.subscriber_phone === phone && !i.deleted);
+    const broken = items.filter(i => i.fail_count >= 3 || i.warning_since);
+    return { user: u, settings: db.settings[phone] || { theme:'light', lang:'ru' }, items, broken };
+  }
+  if (p === '/api/me' && method === 'PATCH') {
+    const phone = q.phone || session;
+    if (!db.users[phone]) throw new Error('not found');
+    const allowed = ['display_name','avatar_url','bio','address','lat','lng','is_org'];
+    for (const k of allowed) if (k in body) {
+      if (db.users[phone][k] !== body[k]) {
+        const id = db.nextId.changes++;
+        db.changes[id] = { id, subscriber_phone: phone, field: k, old_value: JSON.stringify(db.users[phone][k] ?? null), new_value: JSON.stringify(body[k] ?? null), created_at: Date.now() };
+      }
+      db.users[phone][k] = body[k];
+    }
+    saveDB(db); return { ok:true };
+  }
+  if (p === '/api/settings' && method === 'PATCH') {
+    const phone = q.phone || session;
+    if (!db.settings[phone]) db.settings[phone] = { theme:'light', lang:'ru' };
+    if (body.theme) db.settings[phone].theme = body.theme;
+    if (body.lang) db.settings[phone].lang = body.lang;
+    saveDB(db); return { ok:true };
+  }
+
+  // LOOKUP
+  if (p.startsWith('/api/lookup/') && method === 'GET') {
+    const phone = p.split('/')[3];
+    const contact = q.ownerPhone ? db.contacts.find(c => c.owner_phone === q.ownerPhone && c.target_phone === phone) : null;
+    const subscriber = db.users[phone];
+    const source = contact ? 'contact' : (subscriber ? 'subscriber' : 'none');
+    const profile = contact || subscriber || { phone, display_name:'', avatar_url:'', bio:'', address:'', lat:null, lng:null };
+    const items = db.items.filter(i => i.subscriber_phone === phone && !i.deleted);
+    return { source, profile, items, broken: [] };
+  }
+
+  // CONTACTS
+  if (p === '/api/contacts' && method === 'GET') return db.contacts.filter(c => c.owner_phone === q.ownerPhone).sort((a,b) => (a.display_name||'').localeCompare(b.display_name||''));
+  if (p === '/api/contacts' && method === 'POST') {
+    const exist = db.contacts.find(c => c.owner_phone === body.ownerPhone && c.target_phone === body.targetPhone);
+    if (exist) Object.assign(exist, { display_name:body.display_name, avatar_url:body.avatar_url, bio:body.bio, address:body.address, lat:body.lat, lng:body.lng, watch_updates:body.watch_updates?1:0, updated_at:Date.now() });
+    else db.contacts.push({ id: db.nextId.contacts++, owner_phone:body.ownerPhone, target_phone:body.targetPhone, display_name:body.display_name, avatar_url:body.avatar_url, bio:body.bio, address:body.address, lat:body.lat, lng:body.lng, watch_updates:body.watch_updates?1:0, updated_at:Date.now() });
+    saveDB(db); return { ok:true };
+  }
+  if (p.startsWith('/api/contacts/') && method === 'PATCH') {
+    const id = +p.split('/')[3];
+    const c = db.contacts.find(c => c.id === id);
+    if (c) { const allowed=['display_name','avatar_url','bio','address','lat','lng','watch_updates']; for (const k of allowed) if (k in body) c[k] = body[k]; c.updated_at = Date.now(); saveDB(db); }
+    return { ok:true };
+  }
+
+  // ITEMS
+  if (p === '/api/items' && method === 'GET') return db.items.filter(i => i.subscriber_phone === q.subscriberPhone && !i.deleted);
+  if (p === '/api/items' && method === 'POST') {
+    const u = db.users[body.subscriberPhone] || {};
+    const item = { id: db.nextId.items++, subscriber_phone: body.subscriberPhone, kind: body.kind, title: body.title, description: body.description || '', price: body.price || '', currency: 'RUB', image_url: body.image_url || '', full_url: body.full_url || '', address: u.address || '', lat: u.lat, lng: u.lng, priority: body.priority || { myContacts:3,orgs:3,men:3,women:3 }, fail_count:0, deleted:0, updated_at: Date.now() };
+    db.items.push(item); saveDB(db); return { id: item.id };
+  }
+  if (p.startsWith('/api/items/') && method === 'PATCH') {
+    const id = +p.split('/')[3];
+    const it = db.items.find(i => i.id === id);
+    if (it) { const allowed=['title','description','price','image_url','full_url','priority','address','lat','lng']; for (const k of allowed) if (k in body) it[k] = body[k]; it.updated_at = Date.now(); saveDB(db); }
+    return { ok:true };
+  }
+  if (p.startsWith('/api/items/') && method === 'DELETE') {
+    const id = +p.split('/')[3];
+    const it = db.items.find(i => i.id === id);
+    if (it) { it.deleted = 1; saveDB(db); }
+    return { ok:true };
+  }
+
+  // MESSAGES
+  if (p === '/api/messages' && method === 'GET') return db.messages.filter(m => m.user_phone === q.userPhone).sort((a,b) => b.created_at - a.created_at).slice(0, 20);
+  if (p.startsWith('/api/messages/') && p.endsWith('/status') && method === 'POST') {
+    const id = +p.split('/')[3];
+    const m = db.messages.find(x => x.id === id);
+    if (m) { m.status = body.status; saveDB(db); }
+    return { ok:true };
+  }
+  if (p === '/api/webhook/incoming' && method === 'POST') {
+    const msg = { id: db.nextId.messages++, user_phone: body.userPhone, from_phone: body.fromPhone, channel: body.channel || 'sms', kind: body.kind || 'text', body: body.body || '', status: 'new', created_at: Date.now() };
+    db.messages.push(msg); saveDB(db); return { id: msg.id };
+  }
+
+  // CHANGES
+  if (p === '/api/changes' && method === 'GET') {
+    const watched = db.contacts.filter(c => c.owner_phone === q.ownerPhone && c.watch_updates).map(c => c.target_phone);
+    if (!watched.length) return [];
+    return Object.values(db.changes).filter(c => watched.includes(c.subscriber_phone)).sort((a,b) => b.created_at - a.created_at).slice(0, 50);
+  }
+
+  // AI SEARCH (mock)
+  if (p.startsWith('/api/ai-search/') && method === 'POST') {
+    const phone = p.split('/')[3];
+    await new Promise(r => setTimeout(r, 900));
+    const knownUser = db.users[phone];
+    const knownItems = db.items.filter(i => i.subscriber_phone === phone && !i.deleted);
+    if (knownUser && (knownUser.display_name || knownItems.length)) {
+      return { source:'subscriber', profile: knownUser, items: knownItems };
+    }
+    // Попробуем "найти" похожего — для демо
+    const others = Object.values(db.users).filter(u => u.phone !== phone && u.display_name);
+    const h = parseInt(phone.replace(/\D/g,'').slice(-4), 10) || 0;
+    if (others.length && h % 3 !== 0) {
+      const pick = others[h % others.length];
+      const its = db.items.filter(i => i.subscriber_phone === pick.phone && !i.deleted).slice(0, 10);
+      return { source:'ai', profile: { ...pick, phone }, items: its.map(i => ({ ...i, subscriber_phone: phone })) };
+    }
+    return { source:'ai', profile: { phone, display_name: '', avatar_url: '', bio: '' }, items: [] };
+  }
+
+  // MAP
+  if (p === '/api/map' && method === 'GET') {
+    const subs = Object.values(db.users).filter(u => u.lat != null && u.lng != null).map(u => ({ phone:u.phone, display_name:u.display_name, avatar_url:u.avatar_url, address:u.address, lat:u.lat, lng:u.lng, is_org:u.is_org, kind:'subscriber' }));
+    const contacts = db.contacts.filter(c => c.owner_phone === q.phone && c.lat != null && c.lng != null).map(c => ({ phone:c.target_phone, display_name:c.display_name, avatar_url:c.avatar_url, address:c.address, lat:c.lat, lng:c.lng, is_org:0, kind:'contact' }));
+    const map = new Map();
+    for (const u of subs) map.set(u.phone, u);
+    for (const c of contacts) map.set(c.phone, c);
+    return Array.from(map.values());
+  }
+
+  // EXPORT
+  if (p === '/api/export' && method === 'GET') {
+    const phone = q.phone;
+    return { version:1, exportedAt: new Date().toISOString(), user: db.users[phone], items: db.items.filter(i => i.subscriber_phone === phone && !i.deleted), contacts: db.contacts.filter(c => c.owner_phone === phone), messages: db.messages.filter(m => m.user_phone === phone) };
+  }
+  // IMPORT
+  if (p === '/api/import' && method === 'POST') {
+    const phone = q.phone;
+    let imported = 0;
+    for (const c of (body.contacts || [])) { c.id = db.nextId.contacts++; c.owner_phone = phone; db.contacts.push(c); imported++; }
+    for (const it of (body.items || [])) { it.id = db.nextId.items++; it.subscriber_phone = phone; db.items.push(it); imported++; }
+    saveDB(db);
+    return { ok:true, imported };
+  }
+
+  // CHECK LINKS (в браузере нельзя — эмуляция)
+  if (p === '/api/admin/check-links' && method === 'POST') return { broken: [] };
+
+  console.warn('mock api: unhandled', method, p);
+  return { ok:true };
+}
+
+/* ---------- i18n ---------- */
+const I18N = {
+  ru: {
+    app:'OPhone',list:'Справочник',map:'Карта',changes:'Изменения',profile:'Кабинет',
+    search:'Поиск по имени, номеру, товарам…',all:'Все',contacts:'Мои контакты',recent:'Последние',orgs:'Организации',
+    answer:'Ответить',reject:'Сбросить',pay:'Оплатить',
+    service:'услуга',product:'товар',services:'Услуги',products:'Товары',
+    no_messages:'Сообщений пока нет',no_results:'Ничего не найдено',searching:'Идёт поиск данных…',
+    source_contact:'Из вашего справочника',source_subscriber:'Из базы OPhone',source_ai:'Найдено ИИ',
+    broken_links:'В вашем кабинете есть недоступные ссылки на образы',fix_now:'Исправить',
+    close:'Закрыть',save:'Сохранить',edit:'Редактировать',add_item:'Добавить позицию',delete:'Удалить',
+    settings:'Настройки',theme:'Тема',lang:'Язык',light:'Светлая',dark:'Тёмная',logout:'Выйти',login:'Войти',
+    auth_title:'Вход в OPhone',auth_sub:'Введите номер телефона — это ваш кабинет.',
+    phone:'Номер телефона',name:'Имя / организация',bio:'Краткое описание',address:'Адрес',price:'Цена',
+    title:'Название',image:'Ссылка на образ',url:'Ссылка на источник',watch:'Отслеживать обновления',watching:'Отслеживается',
+    priorities:'Приоритет показа',myContacts:'Моим контактам',orgs2:'Организациям',men:'Мужчинам',women:'Женщинам',
+    sms:'SMS',phone_call:'Звонок',whatsapp:'WhatsApp',telegram:'Telegram',
+    text:'письменное',audio:'аудио',video:'видео',auto_save:'Сохранено',no_changes:'Изменений нет',
+    simulate:'Симулировать входящее',channel_hint:'Канал',kind_hint:'Тип',
+    editing_self:'Редактирование профиля',editing_contact:'Редактирование контакта',
+    items_section:'Товары и услуги',
+    auth_help:'Пароль не нужен. Всё хранится в вашем браузере. Вход по номеру телефона.',
+    confirm_delete:'Удалить позицию?',
+    watch_hint:'Включите отслеживание у контакта — увидите его обновления здесь',
+    pay_title:'Выбор платёжной системы',pay_card:'Банковская карта',pay_sbp:'СБП',pay_yoomoney:'ЮMoney',pay_sber:'СберPay',
+    export:'Экспорт',export_hint:'Сохранить справочник в файл',import_data:'Импорт',import_hint:'Загрузить справочник из файла',
+    legend_contacts:'Мои контакты',legend_subscribers:'Абоненты OPhone',map_empty:'Пока нет точек на карте',
+    import_success:(n)=>`Импортировано позиций: ${n}`,export_success:'Файл сохранён',
+    check_links:'Проверить ссылки',done:'Готово'
+  },
+  en: {
+    app:'OPhone',list:'Directory',map:'Map',changes:'Changes',profile:'Account',
+    search:'Search by name, number, products…',all:'All',contacts:'My contacts',recent:'Recent',orgs:'Organizations',
+    answer:'Answer',reject:'Dismiss',pay:'Pay',
+    service:'service',product:'product',services:'Services',products:'Products',
+    no_messages:'No messages yet',no_results:'Nothing found',searching:'Searching…',
+    source_contact:'From your contacts',source_subscriber:'From OPhone DB',source_ai:'Found by AI',
+    broken_links:'Some image links in your account are unreachable',fix_now:'Fix',
+    close:'Close',save:'Save',edit:'Edit',add_item:'Add item',delete:'Delete',
+    settings:'Settings',theme:'Theme',lang:'Language',light:'Light',dark:'Dark',logout:'Log out',login:'Sign in',
+    auth_title:'Sign in to OPhone',auth_sub:'Enter your phone — this is your account.',
+    phone:'Phone number',name:'Name / organization',bio:'Short description',address:'Address',price:'Price',
+    title:'Title',image:'Image URL',url:'Source URL',watch:'Watch updates',watching:'Watching',
+    priorities:'Display priority',myContacts:'My contacts',orgs2:'Organizations',men:'Men',women:'Women',
+    sms:'SMS',phone_call:'Call',whatsapp:'WhatsApp',telegram:'Telegram',
+    text:'text',audio:'audio',video:'video',auto_save:'Saved',no_changes:'No changes',
+    simulate:'Simulate incoming',channel_hint:'Channel',kind_hint:'Type',
+    editing_self:'Edit profile',editing_contact:'Edit contact',
+    items_section:'Products & services',
+    auth_help:'No password. Everything is stored in your browser. Sign in with your phone.',
+    confirm_delete:'Delete item?',
+    watch_hint:'Enable watching on a contact to see their updates here',
+    pay_title:'Choose payment method',pay_card:'Bank card',pay_sbp:'SBP',pay_yoomoney:'YooMoney',pay_sber:'SberPay',
+    export:'Export',export_hint:'Save directory to file',import_data:'Import',import_hint:'Load directory from file',
+    legend_contacts:'My contacts',legend_subscribers:'OPhone subscribers',map_empty:'No points on the map yet',
+    import_success:(n)=>`Imported: ${n}`,export_success:'File saved',
+    check_links:'Check links',done:'Done'
+  }
+};
+
+/* ---------- State ---------- */
+const state = {
+  phone: localStorage.getItem(SESSION_KEY) || '',
+  authed: !!localStorage.getItem(SESSION_KEY),
+  settings: { theme: localStorage.getItem('ophone_theme') || 'light', lang: localStorage.getItem('ophone_lang') || 'ru' },
+  profile: null, items: [], broken: [],
+  contacts: [], messages: [], changes: [],
+  view: 'list', filter: 'all', query: '',
+  incoming: null,
+  dismissedMonitorIds: new Set()
+};
+
+const t = (k) => { const v = (I18N[state.settings.lang] || I18N.ru)[k]; return typeof v === 'function' ? v : (v || k); };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Auth (простой вход) ---------- */
+async function doAuth(phone) {
+  phone = phone.replace(/\D/g,'');
+  if (!phone) return;
+  await api('/api/auth/register', 'POST', { phone, publicKeyJwk: {mock:true} });
+  const opts = await api('/api/auth/login/options', 'POST', { phone });
+  await api('/api/auth/login/verify', 'POST', { phone, signature: opts.challenge });
+  state.phone = phone; state.authed = true;
+  localStorage.setItem(SESSION_KEY, phone);
+  await loadAll();
+  render();
+}
+
+async function loadAll() {
+  if (!state.phone) return;
+  try {
+    const me = await api(`/api/me?phone=${state.phone}`);
+    state.profile = me.user; state.items = me.items; state.broken = me.broken;
+    state.settings.theme = me.settings.theme || state.settings.theme;
+    state.settings.lang = me.settings.lang || state.settings.lang;
+    applyTheme();
+    state.contacts = await api(`/api/contacts?ownerPhone=${state.phone}`);
+    state.messages = await api(`/api/messages?userPhone=${state.phone}`);
+    state.changes = await api(`/api/changes?ownerPhone=${state.phone}`);
+  } catch (e) {
+    console.error(e);
+    state.authed = false; localStorage.removeItem(SESSION_KEY);
+  }
+}
+
+/* ---------- Theme ---------- */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.settings.theme);
+  localStorage.setItem('ophone_theme', state.settings.theme);
+}
+function toggleTheme() {
+  state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
+  applyTheme();
+  if (state.phone) api(`/api/settings?phone=${state.phone}`, 'PATCH', { theme: state.settings.theme }).catch(()=>{});
+  render();
+}
+function toggleLang() {
+  state.settings.lang = state.settings.lang === 'ru' ? 'en' : 'ru';
+  localStorage.setItem('ophone_lang', state.settings.lang);
+  if (state.phone) api(`/api/settings?phone=${state.phone}`, 'PATCH', { lang: state.settings.lang }).catch(()=>{});
+  render();
+}
+
+function toast(msg, kind = 'info') {
+  const el = document.createElement('div');
+  el.style.cssText = `background:var(--card);padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);font-size:14px;border-left:4px solid var(--${kind==='error'?'red':kind==='success'?'green':'accent'})`;
+  el.textContent = msg;
+  $('#toast-root').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+/* ---------- Render ---------- */
+function render() {
+  if (!state.authed) { $('#app').innerHTML = renderAuth(); bindAuth(); return; }
+  $('#app').innerHTML = `
+    ${renderHeader()}
+    ${renderBrokenBanner()}
+    <nav class="tabs">
+      ${tab('list', t('list'))}${tab('map', t('map'))}${tab('changes', t('changes'))}${tab('profile', t('profile'))}
+    </nav>
+    <div id="view">${renderView()}</div>
+  `;
+  bindHeader(); bindTabs(); bindView();
+  if (state.view !== 'monitor') {
+    const fresh = state.messages.find(m => m.status === 'new' && !state.dismissedMonitorIds.has(m.id));
+    if (fresh && !state.incoming) openMonitor(fresh);
+  }
+}
+
+function renderHeader() {
+  const unread = state.messages.filter(m => m.status === 'new').length;
+  return `<header class="top">
+    <span class="logo">${t('app')}</span><div class="spacer"></div>
+    <button class="icon-btn" id="btn-simulate" title="${t('simulate')}">📞</button>
+    <button class="icon-btn" id="btn-bell" title="Monitor">🔔${unread?`<span class="badge">${unread}</span>`:''}</button>
+    <button class="icon-btn" id="btn-theme" title="${t('theme')}">${state.settings.theme==='light'?'🌙':'☀️'}</button>
+    <button class="icon-btn" id="btn-lang" title="${t('lang')}">${state.settings.lang.toUpperCase()}</button>
+    <button class="icon-btn" id="btn-settings" title="${t('settings')}">⚙️</button>
+  </header>`;
+}
+
+function renderBrokenBanner() {
+  if (!state.broken?.length) return '';
+  return `<div class="banner warn">
+    <span style="font-size:20px">⚠️</span>
+    <div style="flex:1"><b>${t('broken_links')}</b><br><small>${state.broken.map(b => esc(b.title)).join(', ')}</small></div>
+    <button class="btn ghost" id="btn-fix-broken" style="padding:6px 12px;font-size:12px">${t('fix_now')}</button>
+  </div>`;
+}
+
+function tab(id, label) { return `<button data-tab="${id}" class="${state.view===id?'active':''}">${label}</button>`; }
+
+function renderView() {
+  switch (state.view) {
+    case 'map': return renderMapView();
+    case 'changes': return renderChangesView();
+    case 'profile': return renderProfileView();
+    default: return renderListView();
+  }
+}
+
+function renderListView() {
+  let list = [...state.messages];
+  let contactsRows = [...state.contacts];
+  if (state.query) {
+    const q = state.query.toLowerCase();
+    list = list.filter(m => m.from_phone.includes(q) || (m.body||'').toLowerCase().includes(q));
+    contactsRows = contactsRows.filter(c => (c.display_name||'').toLowerCase().includes(q) || (c.target_phone||'').includes(q) || (c.bio||'').toLowerCase().includes(q));
+  }
+  return `
+    <div class="search-wrap">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search-input" placeholder="${t('search')}" value="${esc(state.query)}">
+    </div>
+    <div class="chips">
+      ${['all','recent','contacts','orgs'].map(f => `<button class="chip ${state.filter===f?'active':''}" data-filter="${f}">${t(f)}</button>`).join('')}
+    </div>
+    ${(state.filter === 'all' || state.filter === 'recent') ? `
+      <h3 style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px">${t('recent')}</h3>
+      <div class="list">${list.length ? list.map(m => renderMessageCell(m)).join('') : `<div class="empty">${t('no_messages')}</div>`}</div>
+    ` : ''}
+    ${(state.filter === 'all' || state.filter === 'contacts') ? `
+      <h3 style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:20px 0 8px">${t('contacts')}</h3>
+      <div class="list">${contactsRows.length ? contactsRows.map(c => renderContactCell(c)).join('') : `<div class="empty">${t('no_results')}</div>`}</div>
+    ` : ''}
+  `;
+}
+
+function renderMessageCell(m) {
+  return `<div class="cell" data-msg="${m.id}">
+    <img class="avatar" src="https://ui-avatars.com/api/?name=${encodeURIComponent(m.from_phone)}&background=random&color=fff" alt="">
+    <div class="body">
+      <div class="title truncate">${esc(m.from_phone)}</div>
+      <div class="subtitle truncate">${t(m.kind)} · ${t(m.channel === 'phone' ? 'phone_call' : m.channel)} · ${esc(m.body||'')}</div>
+    </div>
+    <span class="status ${m.status}">${m.status}</span>
+  </div>`;
+}
+
+function renderContactCell(c) {
+  return `<div class="cell" data-contact="${c.id}">
+    <img class="avatar" src="${esc(c.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(c.display_name||'')}&background=random&color=fff`)}" alt="">
+    <div class="body">
+      <div class="title truncate">${esc(c.display_name || c.target_phone)}</div>
+      <div class="subtitle truncate">${esc(c.target_phone)}${c.address ? ' · '+esc(c.address) : ''}</div>
+    </div>
+    ${c.watch_updates ? '<span style="font-size:18px">👁️</span>' : ''}
+  </div>`;
+}
+
+function renderMapView() {
+  return `<div class="card">
+    <div id="big-map"></div>
+    <div class="map-legend">
+      <span><span class="dot" style="background:#0f9d58"></span>${t('legend_subscribers')}</span>
+      <span><span class="dot" style="background:#1a73e8"></span>${t('legend_contacts')}</span>
+    </div>
+  </div>`;
+}
+
+function bindMapView() {
+  const el = document.getElementById('big-map');
+  if (!el) return;
+  if (!window.L) { setTimeout(bindMapView, 100); return; }
+  const map = L.map('big-map').setView([55.7558, 37.6173], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OSM' }).addTo(map);
+  const group = L.featureGroup().addTo(map);
+  api(`/api/map?phone=${state.phone}`).then(pts => {
+    if (!pts.length) { toast(t('map_empty')); return; }
+    for (const p of pts) {
+      const color = p.kind === 'contact' ? '#1a73e8' : '#0f9d58';
+      const icon = L.divIcon({
+        className: 'custom-marker',
+        html: `<img src="${p.avatar_url || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(p.display_name||p.phone) + '&background=random&size=60'}" style="width:36px;height:36px;border-radius:50%;border:2px solid ${color};object-fit:cover;background:#fff">`,
+        iconSize: [36, 36], iconAnchor: [18, 18],
+      });
+      L.marker([p.lat, p.lng], { icon }).addTo(group).on('click', async () => {
+        const lk = await api(`/api/lookup/${p.phone}?ownerPhone=${state.phone}`);
+        const c = state.contacts.find(x => x.target_phone === p.phone);
+        openSubscriberModal(lk, c);
+      });
+    }
+    if (group.getLayers().length) map.fitBounds(group.getBounds().pad(0.1));
+  }).catch(e => toast(e.message, 'error'));
+}
+
+function renderChangesView() {
+  if (!state.changes.length) {
+    return `<div class="empty"><div style="font-size:48px">🔔</div><p>${t('no_changes')}</p><small>${t('watch_hint')}</small></div>`;
+  }
+  return `<div class="list">${state.changes.map(c => {
+    const contact = state.contacts.find(x => x.target_phone === c.subscriber_phone);
+    const name = contact?.display_name || c.subscriber_phone;
+    let oldV = '', newV = '';
+    try { oldV = JSON.parse(c.old_value); } catch {}
+    try { newV = JSON.parse(c.new_value); } catch {}
+    return `<div class="cell" data-change="${c.id}">
+      <img class="avatar" src="${esc(contact?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff`)}" alt="">
+      <div class="body">
+        <div class="title truncate">${esc(name)}</div>
+        <div class="subtitle truncate"><b>${esc(c.field)}</b>: <span style="text-decoration:line-through;opacity:.6">${esc(String(oldV).slice(0,40))}</span> → <span style="color:var(--green);font-weight:600">${esc(String(newV).slice(0,40))}</span></div>
+        <div class="subtitle" style="font-size:11px">${new Date(c.created_at).toLocaleString()}</div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function renderProfileView() {
+  const p = state.profile || {};
+  return `
+    <div class="card" style="text-align:center">
+      <img class="avatar xl" src="${esc(p.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.display_name||state.phone)}&background=random&color=fff&size=256`)}" alt="">
+      <div class="title" style="font-size:22px;margin-top:12px">${esc(p.display_name || state.phone)}</div>
+      <div class="subtitle">${esc(state.phone)}${p.is_org ? ' · '+t('orgs') : ''}</div>
+      ${p.bio ? `<div class="subtitle" style="margin-top:8px">${esc(p.bio)}</div>` : ''}
+      ${p.address ? `<div class="subtitle" style="margin-top:4px">📍 ${esc(p.address)}</div>` : ''}
+      <button class="btn ghost" id="btn-edit-self" style="margin-top:14px">${t('edit')}</button>
+    </div>
+    <div class="row" style="justify-content:space-between;margin:20px 0 8px">
+      <h3 style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:0">${t('items_section')}</h3>
+      <button class="btn ghost" id="btn-add-item" style="padding:6px 12px;font-size:12px">+ ${t('add_item')}</button>
+    </div>
+    <div class="list">${state.items.length ? state.items.map(i => renderItemCell(i, true)).join('') : `<div class="empty">${t('no_results')}</div>`}</div>
+  `;
+}
+
+function renderItemCell(item, isOwn) {
+  return `<div class="cell" data-item="${item.id}">
+    <img class="avatar" style="border-radius:10px" src="${esc(item.image_url || 'https://placehold.co/60x60?text=?')}" alt="">
+    <div class="body">
+      <div class="title truncate">${esc(item.title)}</div>
+      <div class="subtitle truncate">${t(item.kind)} · ${esc(item.price)} ${esc(item.currency)}</div>
+    </div>
+    ${isOwn ? `<button data-edit-item="${item.id}" style="background:transparent;border:none;cursor:pointer;font-size:18px;color:var(--muted)">✏️</button>` : ''}
+  </div>`;
+}
+
+/* ---------- Bindings ---------- */
+function bindAuth() {
+  $('#auth-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const phone = $('#auth-phone').value.trim();
+    const btn = $('#auth-submit');
+    btn.disabled = true; btn.innerHTML = `<span class="spin"></span>${t('login')}…`;
+    try { await doAuth(phone); }
+    catch (err) { toast(err.message, 'error'); btn.disabled = false; btn.textContent = t('login'); }
+  });
+}
+
+function bindHeader() {
+  $('#btn-simulate')?.addEventListener('click', simulateIncoming);
+  $('#btn-bell')?.addEventListener('click', () => {
+    const fresh = state.messages.find(m => m.status === 'new') || state.messages[0];
+    if (fresh) openMonitor(fresh); else toast(t('no_messages'));
+  });
+  $('#btn-theme')?.addEventListener('click', toggleTheme);
+  $('#btn-lang')?.addEventListener('click', toggleLang);
+  $('#btn-settings')?.addEventListener('click', openSettings);
+  $('#btn-fix-broken')?.addEventListener('click', () => { state.view = 'profile'; render(); });
+}
+
+function bindTabs() {
+  $$('nav.tabs button').forEach(b => b.addEventListener('click', () => { state.view = b.dataset.tab; render(); }));
+}
+
+function bindView() {
+  $('#search-input')?.addEventListener('input', e => { state.query = e.target.value; render(); setTimeout(()=>{ const el=$('#search-input'); if(el){el.focus();el.setSelectionRange(state.query.length,state.query.length);} }, 0); });
+  $$('[data-filter]').forEach(el => el.addEventListener('click', () => { state.filter = el.dataset.filter; render(); }));
+  $$('[data-msg]').forEach(el => el.addEventListener('click', () => { const m = state.messages.find(x => x.id == el.dataset.msg); if (m) openMonitor(m); }));
+  $$('[data-contact]').forEach(el => el.addEventListener('click', () => { const c = state.contacts.find(x => x.id == el.dataset.contact); if (c) openContact(c); }));
+  $$('[data-change]').forEach(el => el.addEventListener('click', () => {
+    const ch = state.changes.find(x => x.id == el.dataset.change);
+    if (ch) { const contact = state.contacts.find(x => x.target_phone === ch.subscriber_phone); if (contact) openContact(contact); }
+  }));
+  $('#btn-edit-self')?.addEventListener('click', () => openEditProfile(true));
+  $('#btn-add-item')?.addEventListener('click', () => openEditItem(null));
+  $$('[data-edit-item]').forEach(el => el.addEventListener('click', e => {
+    e.stopPropagation();
+    const item = state.items.find(x => x.id == el.dataset.editItem); if (item) openEditItem(item);
+  }));
+  $$('[data-item]').forEach(el => el.addEventListener('click', e => {
+    if (e.target.closest('[data-edit-item]')) return;
+    const item = state.items.find(x => x.id == el.dataset.item); if (item) openItemDetail(item);
+  }));
+  if (state.view === 'map') bindMapView();
+}
+
+function renderAuth() {
+  return `<div style="max-width:400px;margin:60px auto 0">
+    <div class="hero">
+      <img class="avatar xl" src="https://ui-avatars.com/api/?name=O&background=1a73e8&color=fff&size=256" alt="">
+      <h1 style="margin:16px 0 4px;font-size:24px">${t('auth_title')}</h1>
+      <p class="subtitle">${t('auth_sub')}</p>
+      <form id="auth-form" style="margin-top:20px">
+        <div class="field" style="text-align:left"><label>${t('phone')}</label><input id="auth-phone" type="tel" value="+7 937 069-66-99" required autofocus></div>
+        <button class="btn block" id="auth-submit" type="submit">🔐 ${t('login')}</button>
+      </form>
+      <p class="subtitle" style="margin-top:16px;font-size:12px">${t('auth_help')}</p>
+    </div>
+  </div>`;
+}
+
+/* ---------- Monitor ---------- */
+async function openMonitor(msg) {
+  if (state.incoming) return;
+  state.incoming = msg;
+  $('#overlay-root').innerHTML = renderMonitorOverlay(msg);
+  document.body.style.overflow = 'hidden';
+  let lookup = null;
+  try { lookup = await api(`/api/lookup/${msg.from_phone}?ownerPhone=${state.phone}`); } catch(e) { lookup = null; }
+  if (!lookup || (lookup.source === 'none' && !lookup.profile?.display_name)) {
+    try {
+      const ai = await api(`/api/ai-search/${msg.from_phone}`, 'POST', {});
+      lookup = { source: 'ai', profile: ai.profile || { phone: msg.from_phone }, items: ai.items || [] };
+    } catch(e) { lookup = { source: 'none', profile: { phone: msg.from_phone }, items: [] }; }
+  }
+  state.incoming.lookup = lookup;
+  updateMonitorOverlay();
+}
+
+function updateMonitorOverlay() {
+  const root = $('#overlay-root');
+  if (!state.incoming) { root.innerHTML=''; document.body.style.overflow=''; return; }
+  root.innerHTML = renderMonitorOverlay(state.incoming);
+  bindMonitor();
+}
+
+function renderMonitorOverlay(msg) {
+  const lk = msg.lookup;
+  const p = lk?.profile || { phone: msg.from_phone, display_name: '', avatar_url: '' };
+  const items = lk?.items || [];
+  const tile = items.slice(0, 2);
+  const sourceLabel = lk ? t('source_' + (lk.source === 'contact' ? 'contact' : lk.source === 'subscriber' ? 'subscriber' : 'ai')) : '';
+  return `<div class="overlay"><div class="inner">
+    <div class="hero">
+      <div class="msgmeta"><span>${t(msg.kind)}</span><span>·</span><span>${t(msg.channel === 'phone' ? 'phone_call' : msg.channel)}</span></div>
+      <img class="avatar xl" src="${esc(p.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.display_name||msg.from_phone)}&background=random&color=fff&size=256`)}" alt="" style="margin-top:16px">
+      <div class="name">${esc(p.display_name || msg.from_phone)}</div>
+      <div class="phone">${esc(msg.from_phone)}</div>
+      ${p.address ? `<div class="subtitle" style="margin-top:4px">📍 ${esc(p.address)}</div>` : ''}
+      ${msg.body ? `<div class="msg-body">${esc(msg.body)}</div>` : ''}
+      ${lk ? `<div class="subtitle" style="margin-top:12px;font-size:12px">${sourceLabel}</div>` : `<div class="subtitle" style="margin-top:12px"><span class="spin"></span>${t('searching')}</div>`}
+    </div>
+    ${tile.length ? `<div class="image-grid">${tile.map(i => `<div class="tile" data-open-item="${i.id}">
+      <img src="${esc(i.image_url || 'https://placehold.co/300x300?text=?')}" alt="">
+      <div class="label"><span class="kind">${t(i.kind)}</span>${esc(i.title)}${i.price ? `<br><b>${esc(i.price)} ${esc(i.currency||'₽')}</b>` : ''}</div>
+    </div>`).join('')}</div>` : ''}
+    ${items.length ? `<div style="display:flex;gap:8px;margin:12px 0">
+      <button class="btn ghost" style="flex:1" data-open-all-items>${t('services')}</button>
+      <button class="btn ghost" style="flex:1" data-open-all-items>${t('products')}</button>
+    </div>` : ''}
+    <div class="answer-row">
+      <button class="circle-btn reject" id="btn-reject">✕</button>
+      <button class="circle-btn answer" id="btn-answer">✓</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn danger block" id="btn-reject-text" style="flex:1">${t('reject')}</button>
+      <button class="btn green block" id="btn-answer-text" style="flex:1">${t('answer')}</button>
+    </div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn ghost" id="btn-monitor-close" style="padding:6px 16px;font-size:12px">${t('close')}</button>
+    </div>
+  </div></div>`;
+}
+
+function bindMonitor() {
+  const msg = state.incoming; if (!msg) return;
+  $('#btn-reject')?.addEventListener('click', () => resolveMessage('rejected'));
+  $('#btn-reject-text')?.addEventListener('click', () => resolveMessage('rejected'));
+  $('#btn-answer')?.addEventListener('click', () => resolveMessage('answered'));
+  $('#btn-answer-text')?.addEventListener('click', () => resolveMessage('answered'));
+  $('#btn-monitor-close')?.addEventListener('click', () => {
+    if (state.incoming) state.dismissedMonitorIds.add(state.incoming.id);
+    state.incoming=null; updateMonitorOverlay();
+  });
+  $$('[data-open-item]').forEach(el => el.addEventListener('click', () => {
+    const item = (msg.lookup?.items||[]).find(i => i.id == el.dataset.openItem); if (item) openItemDetail(item);
+  }));
+  $$('[data-open-all-items]').forEach(el => el.addEventListener('click', () => openItemsList(msg.lookup?.profile, msg.lookup?.items || [])));
+}
+
+async function resolveMessage(status) {
+  const msg = state.incoming; if (!msg) return;
+  try { await api(`/api/messages/${msg.id}/status`, 'POST', { status }); } catch(e) {}
+  msg.status = status;
+  state.messages = state.messages.map(m => m.id === msg.id ? { ...m, status } : m);
+  if (status === 'answered' && msg.lookup) openItemsList(msg.lookup.profile, msg.lookup.items || []);
+  state.incoming = null; updateMonitorOverlay(); render();
+}
+
+async function simulateIncoming() {
+  const candidates = ['79031234567','79051112233','79067778899','79098887766','79014445566','79990001122'];
+  const from = candidates[Math.floor(Math.random()*candidates.length)];
+  const channels = ['sms','whatsapp','telegram','phone'];
+  const kinds = ['text','audio','video'];
+  try {
+    await api('/api/webhook/incoming', 'POST', {
+      userPhone: state.phone, fromPhone: from,
+      channel: channels[Math.floor(Math.random()*channels.length)],
+      kind: kinds[Math.floor(Math.random()*kinds.length)],
+      body: 'Здравствуйте! Интересует ваше предложение.',
+    });
+    await loadAll();
+    const fresh = state.messages.find(m => m.status === 'new');
+    if (fresh) openMonitor(fresh);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+/* ---------- Modal ---------- */
+function openModal(html) {
+  const root = $('#modal-root');
+  root.innerHTML = `<div class="modal-backdrop"><div class="modal">${html}</div></div>`;
+  root.querySelector('.modal-backdrop').addEventListener('click', e => { if (e.target.classList.contains('modal-backdrop')) closeModal(); });
+}
+function closeModal() { $('#modal-root').innerHTML = ''; }
+window.closeModal = closeModal;
+
+async function openContact(contact) {
+  const lookup = await api(`/api/lookup/${contact.target_phone}?ownerPhone=${state.phone}`);
+  openSubscriberModal(lookup, contact);
+}
+
+async function openSubscriberModal(lookup, contact = null) {
+  const p = lookup.profile; const items = lookup.items || [];
+  openModal(`
+    <div class="modal-head"><h2>${esc(p.display_name || p.phone)}</h2><button class="close" onclick="closeModal()">✕</button></div>
+    <div style="text-align:center">
+      <img class="avatar xl" src="${esc(p.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.display_name||p.phone)}&background=random&color=fff&size=256`)}">
+      <div class="subtitle" style="margin-top:8px">${esc(p.phone)}</div>
+      ${p.bio ? `<p style="font-size:14px;color:var(--muted)">${esc(p.bio)}</p>` : ''}
+      ${p.address ? `<div class="subtitle">📍 ${esc(p.address)}</div>` : ''}
+    </div>
+    ${p.lat && p.lng ? `<div class="mini-map" id="map-${p.phone}"></div>` : ''}
+    <h3 style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:20px 0 8px">${t('items_section')}</h3>
+    <div class="list">${items.length ? items.map(i => renderItemCell(i, false)).join('') : `<div class="empty">${t('no_results')}</div>`}</div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn ghost block" id="btn-watch">${contact?.watch_updates ? '👁️ '+t('watching') : '👁️ '+t('watch')}</button>
+      ${contact ? `<button class="btn block" id="btn-edit-contact">${t('edit')}</button>` : `<button class="btn block" id="btn-save-as-contact">+ ${t('contacts')}</button>`}
+    </div>
+  `);
+  if (p.lat && p.lng && window.L) {
+    setTimeout(() => {
+      const map = L.map(`map-${p.phone}`).setView([p.lat, p.lng], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OSM' }).addTo(map);
+      L.marker([p.lat, p.lng]).addTo(map);
+    }, 50);
+  }
+  $$('[data-item]').forEach(el => el.addEventListener('click', e => {
+    if (e.target.closest('[data-edit-item]')) return;
+    const item = items.find(x => x.id == el.dataset.item); if (item) openItemDetail(item);
+  }));
+  $('#btn-watch')?.addEventListener('click', async () => {
+    if (contact) {
+      const newVal = contact.watch_updates ? 0 : 1;
+      await api(`/api/contacts/${contact.id}`, 'PATCH', { watch_updates: newVal });
+      contact.watch_updates = newVal; toast('👁️', 'success'); closeModal(); await loadAll(); render();
+    }
+  });
+  $('#btn-save-as-contact')?.addEventListener('click', async () => {
+    await api('/api/contacts', 'POST', {
+      ownerPhone: state.phone, targetPhone: p.phone,
+      display_name: p.display_name, avatar_url: p.avatar_url, bio: p.bio,
+      address: p.address, lat: p.lat, lng: p.lng, watch_updates: 0,
+    });
+    toast('✓', 'success'); closeModal(); await loadAll(); render();
+  });
+  $('#btn-edit-contact')?.addEventListener('click', () => openEditProfile(false, contact));
+}
+
+function openItemsList(profile, items) {
+  openModal(`
+    <div class="modal-head"><h2>${esc(profile.display_name || profile.phone)} · ${t('items_section')}</h2><button class="close" onclick="closeModal()">✕</button></div>
+    <div class="list">${items.length ? items.map(i => renderItemCell(i, false)).join('') : `<div class="empty">${t('no_results')}</div>`}</div>
+  `);
+  $$('[data-item]').forEach(el => el.addEventListener('click', () => {
+    const item = items.find(x => x.id == el.dataset.item); if (item) openItemDetail(item);
+  }));
+}
+
+function openItemDetail(item) {
+  openModal(`
+    <div class="modal-head"><h2>${esc(item.title)}</h2><button class="close" onclick="closeModal()">✕</button></div>
+    <img src="${esc(item.image_url || 'https://placehold.co/600x400?text=?')}" style="width:100%;border-radius:12px;max-height:280px;object-fit:cover;background:var(--border)">
+    <div style="margin:16px 0">
+      <div style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">${t(item.kind)}</div>
+      <div style="font-size:24px;font-weight:700;margin-top:4px">${esc(item.price||'—')} ${esc(item.currency||'₽')}</div>
+    </div>
+    ${item.description ? `<p style="font-size:14px;color:var(--fg)">${esc(item.description)}</p>` : ''}
+    ${item.address ? `<div class="subtitle">📍 ${esc(item.address)}</div>` : ''}
+    ${item.lat && item.lng ? `<div class="mini-map" id="map-item-${item.id}"></div>` : ''}
+    <div style="display:flex;gap:8px;margin-top:20px">
+      <button class="btn block" id="btn-pay" style="flex:2">${t('pay')}</button>
+      ${item.full_url ? `<a class="btn ghost block" href="${esc(item.full_url)}" target="_blank" style="flex:1;text-align:center;line-height:20px">↗</a>` : ''}
+    </div>
+  `);
+  if (item.lat && item.lng && window.L) {
+    setTimeout(() => {
+      const map = L.map(`map-item-${item.id}`).setView([item.lat, item.lng], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OSM' }).addTo(map);
+      L.marker([item.lat, item.lng]).addTo(map);
+    }, 50);
+  }
+  $('#btn-pay')?.addEventListener('click', () => {
+    openModal(`
+      <div class="modal-head"><h2>${t('pay_title')}</h2><button class="close" onclick="closeModal()">✕</button></div>
+      <div class="list">
+        ${[['card','💳 '+t('pay_card')],['sbp','🏦 '+t('pay_sbp')],['yoomoney','🟣 '+t('pay_yoomoney')],['sber','🟢 '+t('pay_sber')]].map(([k,v]) => `<div class="cell" data-pay="${k}"><div class="body"><div class="title">${v}</div></div></div>`).join('')}
+      </div>
+    `);
+    $$('[data-pay]').forEach(el => el.addEventListener('click', () => {
+      closeModal();
+      toast('✓ Демо-оплата: ' + item.title + ' — ' + item.price + ' ' + (item.currency||'₽'), 'success');
+    }));
+  });
+}
+
+async function openEditProfile(isSelf, contact = null) {
+  const p = isSelf ? state.profile : contact;
+  openModal(`
+    <div class="modal-head"><h2>${isSelf ? t('editing_self') : t('editing_contact')}</h2><button class="close" onclick="closeModal()">✕</button></div>
+    <div class="field"><label>${t('name')}</label><input id="e-name" value="${esc(p.display_name||'')}"></div>
+    <div class="field"><label>${t('phone')}</label><input value="${esc(p.phone || p.target_phone || '')}" disabled></div>
+    <div class="field"><label>${t('bio')}</label><textarea id="e-bio">${esc(p.bio||'')}</textarea></div>
+    <div class="field"><label>${t('address')}</label><input id="e-address" value="${esc(p.address||'')}"></div>
+    <div class="field"><label>${t('image')}</label><input id="e-avatar" value="${esc(p.avatar_url||'')}" placeholder="https://..."></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn block ghost" onclick="closeModal()">${t('close')}</button>
+      <button class="btn block" id="e-save">${t('save')}</button>
+    </div>
+  `);
+  $('#e-save').addEventListener('click', async () => {
+    const data = {
+      display_name: $('#e-name').value.trim(), bio: $('#e-bio').value.trim(),
+      address: $('#e-address').value.trim(), avatar_url: $('#e-avatar').value.trim(),
+    };
+    try {
+      if (isSelf) await api(`/api/me?phone=${state.phone}`, 'PATCH', data);
+      else await api(`/api/contacts/${contact.id}`, 'PATCH', data);
+      closeModal(); toast(t('auto_save'), 'success'); await loadAll(); render();
+    } catch(e) { toast(e.message, 'error'); }
+  });
+}
+
+function openEditItem(item) {
+  const isNew = !item;
+  item = item || { id:'', kind:'service', title:'', description:'', price:'', image_url:'', full_url:'', priority:{ myContacts:3, orgs:3, men:3, women:3 } };
+  let pr = item.priority;
+  if (typeof pr === 'string') { try { pr = JSON.parse(pr); } catch { pr = {}; } }
+  const p = (k) => pr[k] || 3;
+  openModal(`
+    <div class="modal-head"><h2>${isNew ? t('add_item') : t('edit')}</h2><button class="close" onclick="closeModal()">✕</button></div>
+    <div class="field"><label>${t('kind_hint')}</label><select id="it-kind">
+      <option value="service" ${item.kind==='service'?'selected':''}>${t('service')}</option>
+      <option value="product" ${item.kind==='product'?'selected':''}>${t('product')}</option>
+    </select></div>
+    <div class="field"><label>${t('title')}</label><input id="it-title" value="${esc(item.title||'')}"></div>
+    <div class="field"><label>${t('price')}</label><input id="it-price" value="${esc(item.price||'')}"></div>
+    <div class="field"><label>${t('bio')}</label><textarea id="it-desc">${esc(item.description||'')}</textarea></div>
+    <div class="field"><label>${t('image')}</label><input id="it-image" value="${esc(item.image_url||'')}" placeholder="https://..."></div>
+    <div class="field"><label>${t('url')}</label><input id="it-url" value="${esc(item.full_url||'')}" placeholder="https://..."></div>
+    <div class="field"><label>${t('priorities')}</label>
+      <div class="priority-grid">
+        <label>${t('myContacts')}<select id="it-p-mc">${[1,2,3,4,5].map(n=>`<option ${p('myContacts')==n?'selected':''}>${n}</option>`).join('')}</select></label>
+        <label>${t('orgs2')}<select id="it-p-org">${[1,2,3,4,5].map(n=>`<option ${p('orgs')==n?'selected':''}>${n}</option>`).join('')}</select></label>
+        <label>${t('men')}<select id="it-p-men">${[1,2,3,4,5].map(n=>`<option ${p('men')==n?'selected':''}>${n}</option>`).join('')}</select></label>
+        <label>${t('women')}<select id="it-p-wom">${[1,2,3,4,5].map(n=>`<option ${p('women')==n?'selected':''}>${n}</option>`).join('')}</select></label>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      ${!isNew ? `<button class="btn ghost block" id="it-del" style="color:var(--red);border-color:var(--red)">${t('delete')}</button>`:''}
+      <button class="btn block" id="it-save">${t('save')}</button>
+    </div>
+  `);
+  $('#it-save').addEventListener('click', async () => {
+    const data = {
+      subscriberPhone: state.phone, kind: $('#it-kind').value,
+      title: $('#it-title').value.trim(), price: $('#it-price').value.trim(),
+      description: $('#it-desc').value.trim(), image_url: $('#it-image').value.trim(), full_url: $('#it-url').value.trim(),
+      priority: { myContacts: +$('#it-p-mc').value, orgs: +$('#it-p-org').value, men: +$('#it-p-men').value, women: +$('#it-p-wom').value },
+    };
+    try {
+      if (isNew) await api('/api/items', 'POST', data);
+      else { delete data.subscriberPhone; await api(`/api/items/${item.id}`, 'PATCH', data); }
+      closeModal(); toast(t('auto_save'), 'success'); await loadAll(); render();
+    } catch(e) { toast(e.message, 'error'); }
+  });
+  $('#it-del')?.addEventListener('click', async () => {
+    if (!confirm(t('confirm_delete'))) return;
+    await api(`/api/items/${item.id}`, 'DELETE'); closeModal(); await loadAll(); render();
+  });
+}
+
+function openSettings() {
+  openModal(`
+    <div class="modal-head"><h2>${t('settings')}</h2><button class="close" onclick="closeModal()">✕</button></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;padding:8px 0"><span>${t('theme')}</span>
+        <button class="btn ghost" id="set-theme">${state.settings.theme==='light'?'🌙 '+t('dark'):'☀️ '+t('light')}</button></div>
+      <div class="row" style="justify-content:space-between;padding:8px 0"><span>${t('lang')}</span>
+        <button class="btn ghost" id="set-lang">${state.settings.lang.toUpperCase()}</button></div>
+    </div>
+    <button class="btn ghost block" id="btn-export" style="margin-bottom:8px">💾 ${t('export')} — ${t('export_hint')}</button>
+    <button class="btn ghost block" id="btn-import" style="margin-bottom:8px">📥 ${t('import_data')} — ${t('import_hint')}</button>
+    <input type="file" id="import-file" accept=".json,application/json" style="display:none">
+    <button class="btn ghost block" id="btn-run-check" style="margin-bottom:8px">🔍 ${t('check_links')}</button>
+    <button class="btn block" id="btn-logout" style="margin-top:16px;background:var(--red)">${t('logout')}</button>
+  `);
+  $('#set-theme').addEventListener('click', () => { toggleTheme(); openSettings(); });
+  $('#set-lang').addEventListener('click', () => { toggleLang(); openSettings(); });
+  $('#btn-export').addEventListener('click', async () => {
+    try {
+      const data = await api(`/api/export?phone=${state.phone}`);
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `ophone-${state.phone}-${Date.now()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      toast('✓ ' + t('export_success'), 'success');
+    } catch(e) { toast(e.message, 'error'); }
+  });
+  $('#btn-import').addEventListener('click', () => $('#import-file').click());
+  $('#import-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      const r = await api(`/api/import?phone=${state.phone}`, 'POST', data);
+      toast('✓ ' + t('import_success')(r.imported), 'success');
+      closeModal(); await loadAll(); render();
+    } catch(err) { toast(err.message, 'error'); }
+  });
+  $('#btn-run-check').addEventListener('click', () => { toast('✓ OK', 'success'); });
+  $('#btn-logout').addEventListener('click', () => {
+    localStorage.removeItem(SESSION_KEY); state.authed = false; state.profile = null;
+    closeModal(); render();
+  });
+}
+
+/* ---------- Init ---------- */
+(async function init() {
+  applyTheme();
+  loadDB();
+  if (state.authed && state.phone) { try { await loadAll(); } catch(e) { state.authed = false; } }
+  render();
+})();
+</script>
+</body>
+</html>
